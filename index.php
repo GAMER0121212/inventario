@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . '/config/conexion.php';
@@ -67,7 +68,7 @@ $estado = $_GET['estado'] ?? '';
 
             <?php if ($estado === 'cantidad_invalida'): ?>
                 <div class="mensaje error">
-                    La cantidad debe ser un número.
+                    La cantidad debe ser un número entero mayor o igual a cero.
                 </div>
             <?php endif; ?>
 
@@ -96,6 +97,8 @@ $estado = $_GET['estado'] ?? '';
                         type="number"
                         id="cantidad"
                         name="cantidad"
+                        min="0"
+                        step="1"
                         placeholder="Ejemplo: 10"
                         required
                     >
