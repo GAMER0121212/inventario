@@ -1,19 +1,23 @@
-
 <?php
 
+// Carga la conexión a la base de datos ($conexion) una sola vez
 require_once __DIR__ . '/config/conexion.php';
+
 
 $consulta = $conexion->query(
     'SELECT
         id,
         nombre,
         cantidad,
+        precio,
         fecharegistro
     FROM productos
-    ORDER BY id asc'
+    ORDER BY id ASC'
 );
 
+
 $productos = $consulta->fetchAll(PDO::FETCH_ASSOC);
+
 
 $estado = $_GET['estado'] ?? '';
 ?>
@@ -30,10 +34,12 @@ $estado = $_GET['estado'] ?? '';
 
     <title>INVENTARIO</title>
 
+ 
     <link rel="stylesheet" href="css/estilos.css">
 </head>
 
 <body>
+    
     <header class="encabezado">
         <div class="contenido-encabezado">
             <p class="etiqueta">GPDS</p>
@@ -47,16 +53,18 @@ $estado = $_GET['estado'] ?? '';
     </header>
 
     <main class="contenedor">
+      
         <section class="tarjeta formulario">
             <h2>Registrar producto</h2>
 
             <p class="descripcion">
-                Escriba el nombre del producto y su cantidad.
+                Escriba el nombre del producto, su cantidad y su precio.
             </p>
 
+            
             <?php if ($estado === 'guardado'): ?>
                 <div class="mensaje correcto">
-                    Producto registrado correctamente.
+                  
                 </div>
             <?php endif; ?>
 
@@ -72,7 +80,15 @@ $estado = $_GET['estado'] ?? '';
                 </div>
             <?php endif; ?>
 
+            <?php if ($estado === 'precio_invalido'): ?>
+                <div class="mensaje error">
+                    El precio debe ser un número mayor o igual a cero.
+                </div>
+            <?php endif; ?>
+
+           
             <form action="guardar.php" method="POST">
+                
                 <div class="campo">
                     <label for="nombre">
                         Nombre del producto
@@ -88,6 +104,7 @@ $estado = $_GET['estado'] ?? '';
                     >
                 </div>
 
+                <!-- Campo: cantidad entera mayor o igual a 0 -->
                 <div class="campo">
                     <label for="cantidad">
                         Cantidad
@@ -97,9 +114,26 @@ $estado = $_GET['estado'] ?? '';
                         type="number"
                         id="cantidad"
                         name="cantidad"
-                        min="0"
                         step="1"
+                        min="0"
                         placeholder="Ejemplo: 10"
+                        required
+                    >
+                </div>
+
+                <!-- Campo: precio decimal de 0.01 en 0.01 sin valores negativos -->
+                <div class="campo">
+                    <label for="precio">
+                        Precio
+                    </label>
+
+                    <input
+                        type="number"
+                        id="precio"
+                        name="precio"
+                        step="1"
+                        min="0"
+                        placeholder="Ejemplo: 10.99"
                         required
                     >
                 </div>
@@ -110,11 +144,13 @@ $estado = $_GET['estado'] ?? '';
             </form>
         </section>
 
+    
         <section class="tarjeta listado">
             <div class="titulo-listado">
                 <div>
                     <h2>Productos registrados</h2>
 
+                    <!-- Muestra el número total de filas recuperadas -->
                     <p class="descripcion">
                         Total: <?php echo count($productos); ?>
                     </p>
@@ -129,19 +165,22 @@ $estado = $_GET['estado'] ?? '';
                             <th>Producto</th>
                             <th>Cantidad</th>
                             <th>Estado</th>
+                            <th>Precio</th>
                             <th>Fecha</th>
                         </tr>
                     </thead>
 
                     <tbody>
+                      
                         <?php if (count($productos) === 0): ?>
                             <tr>
-                                <td colspan="5" class="sin-registros">
+                                <td colspan="6" class="sin-registros">
                                     No hay productos registrados.
                                 </td>
                             </tr>
                         <?php endif; ?>
 
+                        
                         <?php foreach ($productos as $producto): ?>
                             <tr>
                                 <td>
@@ -149,6 +188,7 @@ $estado = $_GET['estado'] ?? '';
                                 </td>
 
                                 <td>
+                                 
                                     <?php
                                     echo htmlspecialchars(
                                         $producto['nombre']
@@ -161,6 +201,7 @@ $estado = $_GET['estado'] ?? '';
                                 </td>
 
                                 <td>
+                                    <!-- Indica disponibilidad según si hay existencia mayor a 0 -->
                                     <?php if ($producto['cantidad'] > 0): ?>
                                         <span class="estado disponible">
                                             Disponible
@@ -170,6 +211,11 @@ $estado = $_GET['estado'] ?? '';
                                             Sin existencia
                                         </span>
                                     <?php endif; ?>
+                                </td>
+
+                                <td>
+                                    <!-- Formatea el precio a 2 decimales con signo de peso -->
+                                    $<?php echo number_format((float) $producto['precio'], 2); ?>
                                 </td>
 
                                 <td>
@@ -185,8 +231,9 @@ $estado = $_GET['estado'] ?? '';
         </section>
     </main>
 
+
     <footer>
-        U1. Planeación del proceso de desarrollo de software
+
     </footer>
 </body>
 </html>
