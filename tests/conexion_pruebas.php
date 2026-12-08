@@ -1,7 +1,7 @@
 <?php
 
 $servidor = getenv('DB_HOST') ?: 'localhost';
-$baseDatos = getenv('DB_NAME') ?: 'inventariopruebas';
+$baseDatos = getenv('DB_NAME') ?: 'inventario';
 $usuario = getenv('DB_USER') ?: 'root';
 
 $contrasena = getenv('DB_PASSWORD');
